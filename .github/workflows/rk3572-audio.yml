@@ -1,0 +1,66 @@
+name: RK3572 audio image
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/rk3572_audio/**'
+      - 'docker/rk3572/audio.dockerfile'
+      - '.github/workflows/rk3572-audio.yml'
+  pull_request:
+    paths:
+      - 'src/rk3572_audio/**'
+      - 'docker/rk3572/audio.dockerfile'
+      - '.github/workflows/rk3572-audio.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          lfs: false
+          sparse-checkout: |
+            docker/rk3572
+            src/rk3572_audio
+      - name: Build ARM64 image without model weights
+        run: |
+          docker build --platform linux/arm64 -t demo:ci \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            -f docker/rk3572/audio.dockerfile src/rk3572_audio
+      - name: Exercise the image without an NPU
+        run: |
+          docker run --rm --network none demo:ci list
+          docker run --rm --network none --entrypoint python3 demo:ci -B -m unittest -v test_demo
+      - name: Verify pinned Hugging Face downloads and offline reuse
+        run: |
+          cache="$(mktemp -d)"
+          for task in silero; do
+            docker run --rm -v "$cache:/models" demo:ci "$task" --fetch-only
+            docker run --rm --network none -v "$cache:/models:ro" demo:ci "$task" --offline --fetch-only
+          done
+      - uses: docker/login-action@v4
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main')
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish tested image
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main')
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}/rk3572-audio"
+          tag=preview
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then tag=latest; fi
+          for version in "$GITHUB_SHA" "$tag"; do
+            docker tag demo:ci "$image:$version"
+            docker push "$image:$version"
+          done
