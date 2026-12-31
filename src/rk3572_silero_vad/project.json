@@ -1,0 +1,28 @@
+{
+  "title": "Silero VAD",
+  "family": "silero-vad",
+  "variants": [
+    "silero"
+  ],
+  "default_variant": "silero",
+  "model_files": [
+    "silero"
+  ],
+  "quantization": "fp16",
+  "runtime_version": "1.1.0",
+  "runtime_base": "rk3572-runtime:1.1.0",
+  "target_platform": "rk3572",
+  "core_mask": 1,
+  "image": "rk3572-silero-vad",
+  "assets": {
+    "variant": "fp16",
+    "files": {
+      "basis.npy": "6ea3f4c2b17efb88f4420bad3e658085207bb0dbeb7e762c6a4cfe61397648c4",
+      "decoder.npz": "33acd679c1e046a3dea3cf7c43321fd06b1b07f8df68f35cc07ed5d9f28e868a",
+      "silero.rknn": "177cfb564bc023fdd4bca654567cf90f898704e16a572ab1e885fb4534fb1d20",
+      "silero.weight": "44d51e6f83f6c714891cb2760a721f1abf5f8b1ae8642c465f503e736e390c01"
+    },
+    "repo": "HanzoHuang/Silero-VAD-RKNN3",
+    "revision": "80bbe7c9a40fe1059cdbbfdc75e54aa31337093b"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "title": "HiFi-GAN",
+  "family": "hifigan",
+  "variants": [
+    "vocoder"
+  ],
+  "default_variant": "vocoder",
+  "model_files": [
+    "vocoder"
+  ],
+  "quantization": "fp16",
+  "runtime_version": "1.1.0",
+  "runtime_base": "rk3572-runtime:1.1.0",
+  "target_platform": "rk3572",
+  "core_mask": 1,
+  "image": "rk3572-hifigan",
+  "assets": {
+    "variant": "fp16",
+    "files": {
+      "vocoder.rknn": "83563ce3191ec0999646f80aaee1e35f1432fa5d5e472e76f80b1001db2b5711",
+      "vocoder.weight": "b7e01ffd738eb38f12bf9b0614eb143da6565cfe5ad0c930f87e0962b2a9df24"
+    }
+  }
+}

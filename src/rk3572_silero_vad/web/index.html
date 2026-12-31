@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Silero VAD · RK3572</title><link rel="stylesheet" href="/style.css"></head>
+<body><header><span class="badge">reComputer RK-Sound · RK3572</span><h1>Silero VAD</h1><p>Speech probability every 32 ms and speech intervals at 0.5</p></header>
+<main class="grid"><section class="card"><h2>16 kHz mono PCM16 WAV</h2><input id="file" type="file" accept=".wav"><audio id="player" controls></audio><canvas id="wave"></canvas><button id="record">Start recording</button><button id="stop" class="danger" disabled>Stop</button><div id="status" class="status"></div></section>
+<section class="card"><button id="run">Run inference</button><h2>Results</h2>
+<pre id="output" style="max-height:400px;overflow:auto"></pre></section>
+<section class="card wide links"><a href="/docs">OpenAPI documentation</a><a href="/api/health">Health status</a></section></main>
+<script src="/audio.js"></script>
+<script>const $=id=>document.getElementById(id),esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));let audioFile=null;$('file').onchange=()=>{audioFile=$('file').files[0];if(audioFile)previewAudio(audioFile,$('player'),$('wave'))};$('record').onclick=async()=>{try{await startRecorder(d=>drawWave($('wave'),d));$('record').disabled=true;$('stop').disabled=false;$('status').textContent='Recording…'}catch(e){$('status').textContent=e.message;$('status').className='status error'}};$('stop').onclick=async()=>{const blob=await stopRecorder();audioFile=new File([blob],'browser-recording.wav',{type:'audio/wav'});$('player').src=URL.createObjectURL(blob);$('record').disabled=false;$('stop').disabled=true;$('status').textContent='Recording ready.'};
+$('run').onclick=async()=>{
+ if(!audioFile) return $('status').textContent='Select a file first.'
+ const form=new FormData()
+ form.append('file',audioFile)
+ $('run').disabled=true
+ $('status').textContent='Running…'
+ try {
+  const data=await requestJson('/api/models/silero-vad/predict',{method:'POST',body:form})
+  if(data.result.wav){ $('player').src='data:audio/wav;base64,'+data.result.wav;delete data.result.wav }
+  $('output').textContent=JSON.stringify(data.result,null,2)
+  $('status').textContent=data.inference_time_ms+' ms'
+ }catch(e){ $('status').textContent=e.message }finally{ $('run').disabled=false }
+}
+</script></body></html>

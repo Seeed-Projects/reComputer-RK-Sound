@@ -1,0 +1,24 @@
+{
+  "title": "YAMNet",
+  "family": "yamnet",
+  "variants": [
+    "sound"
+  ],
+  "default_variant": "sound",
+  "model_files": [
+    "sound"
+  ],
+  "quantization": "fp16",
+  "runtime_version": "1.1.0",
+  "runtime_base": "rk3572-runtime:1.1.0",
+  "target_platform": "rk3572",
+  "core_mask": 1,
+  "image": "rk3572-yamnet",
+  "assets": {
+    "variant": "fp16",
+    "files": {
+      "sound.rknn": "ffa5129a4f4678bd43508798a42ce576189002671d8b694289eda53a73173844",
+      "sound.weight": "c1c6a7edc86bbf0647043e5af87ce105e440780af006257368d00942f44fade4"
+    }
+  }
+}

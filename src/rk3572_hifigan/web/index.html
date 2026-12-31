@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HiFi-GAN · RK3572</title><link rel="stylesheet" href="/style.css"></head>
+<body><header><span class="badge">reComputer RK-Sound · RK3572</span><h1>HiFi-GAN</h1><p>22.05 kHz waveform from mel features only</p></header>
+<main class="grid"><section class="card"><h2>Float32 mel [1, 80, 64]</h2><input id="file" type="file" accept=".npy"><audio id="player" controls></audio><div id="status"></div></section>
+<section class="card"><button id="run">Run inference</button><h2>Results</h2>
+<pre id="output" style="max-height:400px;overflow:auto"></pre></section>
+<section class="card wide links"><a href="/docs">OpenAPI documentation</a><a href="/api/health">Health status</a></section></main>
+<script src="/audio.js"></script>
+<script>const $=id=>document.getElementById(id);let audioFile;$('file').onchange=()=>audioFile=$('file').files[0];
+$('run').onclick=async()=>{
+ if(!audioFile) return $('status').textContent='Select a file first.'
+ const form=new FormData()
+ form.append('file',audioFile)
+ $('run').disabled=true
+ $('status').textContent='Running…'
+ try {
+  const data=await requestJson('/api/models/hifigan/predict',{method:'POST',body:form})
+  if(data.result.wav){ $('player').src='data:audio/wav;base64,'+data.result.wav;delete data.result.wav }
+  $('output').textContent=JSON.stringify(data.result,null,2)
+  $('status').textContent=data.inference_time_ms+' ms'
+ }catch(e){ $('status').textContent=e.message }finally{ $('run').disabled=false }
+}
+</script></body></html>
